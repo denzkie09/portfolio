@@ -15,9 +15,28 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "John Denlie Pahang | Developer Portfolio",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+  ),
+  title: {
+    default: "John Denlie Pahang | Developer Portfolio",
+    template: "%s | John Denlie Pahang",
+  },
   description:
     "Interactive portfolio of John Denlie Pahang, a web developer building modern full-stack applications.",
+  openGraph: {
+    title: "John Denlie Pahang | Developer Portfolio",
+    description:
+      "Interactive portfolio with a live sandbox, in-browser terminal, and project case studies.",
+    type: "website",
+    siteName: "John Denlie Pahang",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "John Denlie Pahang | Developer Portfolio",
+    description:
+      "Interactive portfolio with a live sandbox, in-browser terminal, and project case studies.",
+  },
 };
 
 export default function RootLayout({
