@@ -2,12 +2,19 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { categories, projects, type Category } from "@/lib/projects-data";
+import CaseStudyModal from "@/components/CaseStudyModal";
+import {
+  categories,
+  projects,
+  type Category,
+  type Project,
+} from "@/lib/projects-data";
 
 type Filter = "All" | Category;
 
 export default function ProjectsGrid() {
   const [filter, setFilter] = useState<Filter>("All");
+  const [selected, setSelected] = useState<Project | null>(null);
 
   // Only show filters that have at least one project
   const available = categories.filter((c) =>
@@ -91,8 +98,17 @@ export default function ProjectsGrid() {
                 ))}
               </ul>
 
-              {(p.repo || p.live) && (
-                <div className="mt-5 flex gap-4 border-t border-border pt-4 font-mono text-sm">
+              {(p.caseStudy || p.repo || p.live) && (
+                <div className="mt-5 flex flex-wrap items-center gap-4 border-t border-border pt-4 font-mono text-sm">
+                  {p.caseStudy && (
+                    <button
+                      type="button"
+                      onClick={() => setSelected(p)}
+                      className="text-primary-light transition-colors hover:text-text"
+                    >
+                      Case study →
+                    </button>
+                  )}
                   {p.repo && (
                     <a
                       href={p.repo}
@@ -119,6 +135,16 @@ export default function ProjectsGrid() {
           ))}
         </AnimatePresence>
       </ul>
+
+      <AnimatePresence>
+        {selected && (
+          <CaseStudyModal
+            key={selected.slug}
+            project={selected}
+            onClose={() => setSelected(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

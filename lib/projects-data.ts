@@ -1,5 +1,14 @@
 export type Category = "Full-Stack" | "Web3" | "Open Source" | "DevOps";
 
+export type CaseStudy = {
+  problem: string;
+  solution: string;
+  role?: string;
+  architecture?: string[]; // a left-to-right flow, e.g. ["Browser", "API", "DB"]
+  highlights?: string[];
+  impact?: { label: string; value: string }[]; // real numbers only
+};
+
 export type Project = {
   slug: string;
   title: string;
@@ -8,6 +17,7 @@ export type Project = {
   stack: string[];
   repo?: string; // GitHub URL, leave out if private
   live?: string; // live site URL, leave out if none
+  caseStudy?: CaseStudy;
 };
 
 export const categories: Category[] = [
@@ -26,6 +36,12 @@ export const projects: Project[] = [
       "Fractional real estate tokenization platform where property ownership is split into tokens.",
     categories: ["Full-Stack", "Web3"],
     stack: ["React", "TypeScript", "Supabase", "Solidity"],
+    caseStudy: {
+      problem:
+        "Owning real estate usually takes a large amount of capital, which keeps most people out.",
+      solution:
+        "A platform where a property is represented as tokens, so many people can each own a fraction of it.",
+    },
   },
   {
     slug: "ticket-chain",
@@ -49,5 +65,22 @@ export const projects: Project[] = [
     categories: ["Full-Stack", "Open Source"],
     stack: ["Next.js", "TypeScript", "Tailwind CSS", "Framer Motion", "Canvas"],
     repo: "https://github.com/denzkie09/portfolio",
+    caseStudy: {
+      problem:
+        "A plain list of projects doesn't show how I build things, and most portfolios look the same.",
+      solution:
+        "A portfolio where the demos are the content: a draggable node sandbox, a working command-line terminal, and live GitHub activity.",
+      role: "Designed and built the whole site on my own.",
+      architecture: [
+        "Visitor",
+        "Next.js on Vercel",
+        "GitHub API (cached 2 hours)",
+      ],
+      highlights: [
+        "The sandbox draws on a requestAnimationFrame loop outside React state, so dragging stays smooth.",
+        "GitHub data is fetched on the server and cached, so visitors never hit the API rate limit.",
+        "The snake game is lazy-loaded and only downloads when someone runs it.",
+      ],
+    },
   },
 ];
