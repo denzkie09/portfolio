@@ -9,9 +9,18 @@ type Line = { kind: "input" | "output" | "error"; text: string };
 const WELCOME = [
   "Welcome to my interactive terminal.",
   "Type 'help' to see available commands.",
+  "Tip: Tab autocompletes, and the Up/Down arrows browse your history.",
 ];
 
 const CHIPS = ["help", "about", "projects", "skills", "clear"];
+
+function commonPrefix(words: string[]) {
+  let prefix = words[0] ?? "";
+  for (const w of words) {
+    while (!w.startsWith(prefix)) prefix = prefix.slice(0, -1);
+  }
+  return prefix;
+}
 
 export default function Terminal() {
   const [lines, setLines] = useState<Line[]>(
@@ -20,6 +29,10 @@ export default function Terminal() {
   const [input, setInput] = useState("");
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const historyRef = useRef<string[]>([]);
+  const cursorRef = useRef(-1); // -1 means "not browsing history"
+  const draftRef = useRef("");
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -34,6 +47,9 @@ export default function Terminal() {
       setLines((prev) => [...prev, echo]);
       return;
     }
+
+    const history = historyRef.current;
+    if (history[history.length - 1] !== trimmed) history.push(trimmed);
 
     const [name, ...args] = trimmed.split(/\s+/);
     const key = name.toLowerCase();
@@ -65,6 +81,69 @@ export default function Terminal() {
     e.preventDefault();
     run(input);
     setInput("");
+    cursorRef.current = -1;
+    draftRef.current = "";
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const history = historyRef.current;
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (history.length === 0) return;
+      if (cursorRef.current === -1) {
+        draftRef.current = input;
+        cursorRef.current = history.length - 1;
+      } else {
+        cursorRef.current = Math.max(0, cursorRef.current - 1);
+      }
+      setInput(history[cursorRef.current]);
+      return;
+    }
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (cursorRef.current === -1) return;
+      if (cursorRef.current >= history.length - 1) {
+        cursorRef.current = -1;
+        setInput(draftRef.current);
+      } else {
+        cursorRef.current += 1;
+        setInput(history[cursorRef.current]);
+      }
+      return;
+    }
+
+    if (e.key === "Tab") {
+      e.preventDefault();
+      const value = input.toLowerCase();
+      if (!value || value.includes(" ")) return;
+
+      const matches = Object.keys(commands).filter((c) => c.startsWith(value));
+      if (matches.length === 0) return;
+
+      if (matches.length === 1) {
+        setInput(matches[0]);
+        return;
+      }
+
+      const prefix = commonPrefix(matches);
+      if (prefix.length > value.length) {
+        setInput(prefix);
+      } else {
+        setLines((prev) => [
+          ...prev,
+          { kind: "input", text: input },
+          { kind: "output", text: matches.join("   ") },
+        ]);
+      }
+      return;
+    }
+
+    if (e.key === "l" && e.ctrlKey) {
+      e.preventDefault();
+      setLines([]);
+    }
   };
 
   return (
@@ -111,6 +190,7 @@ export default function Terminal() {
             ref={inputRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}
+            onKeyDown={onKeyDown}
             autoComplete="off"
             autoCapitalize="off"
             autoCorrect="off"
