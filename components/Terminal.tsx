@@ -1,8 +1,16 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { commands } from "@/lib/terminal-commands";
 import { PROMPT } from "@/lib/terminal-data";
+
+const SnakeGame = dynamic(() => import("@/components/SnakeGame"), {
+  ssr: false,
+  loading: () => (
+    <p className="font-mono text-sm text-muted">Loading game…</p>
+  ),
+});
 
 type Line = { kind: "input" | "output" | "error"; text: string };
 
@@ -12,7 +20,7 @@ const WELCOME = [
   "Tip: Tab autocompletes, and the Up/Down arrows browse your history.",
 ];
 
-const CHIPS = ["help", "about", "projects", "skills", "clear"];
+const CHIPS = ["help", "about", "projects", "skills", "snake", "clear"];
 
 function commonPrefix(words: string[]) {
   let prefix = words[0] ?? "";
@@ -27,6 +35,7 @@ export default function Terminal() {
     WELCOME.map((text) => ({ kind: "output", text }))
   );
   const [input, setInput] = useState("");
+  const [game, setGame] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -38,6 +47,15 @@ export default function Terminal() {
     const el = scrollRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines]);
+
+  const exitGame = (score: number) => {
+    setGame(false);
+    setLines((prev) => [
+      ...prev,
+      { kind: "output", text: `Game ended. Final score: ${score}` },
+    ]);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
 
   const run = (raw: string) => {
     const trimmed = raw.trim();
@@ -56,6 +74,19 @@ export default function Terminal() {
 
     if (key === "clear") {
       setLines([]);
+      return;
+    }
+
+    if (key === "snake" || key === "play") {
+      setLines((prev) => [
+        ...prev,
+        echo,
+        {
+          kind: "output",
+          text: "Starting snake. Arrow keys or WASD to move, Esc to quit.",
+        },
+      ]);
+      setGame(true);
       return;
     }
 
@@ -154,65 +185,73 @@ export default function Terminal() {
         <span className="h-3 w-3 rounded-full bg-primary" />
         <span className="h-3 w-3 rounded-full bg-primary-light" />
         <span className="ml-3 font-mono text-xs text-muted">
-          denlie@dev-portfolio: ~
+          {game ? "snake.exe" : "denlie@dev-portfolio: ~"}
         </span>
       </div>
 
-      {/* Output + input */}
-      <div
-        ref={scrollRef}
-        onClick={() => inputRef.current?.focus()}
-        className="h-[28rem] overflow-y-auto p-4 font-mono text-sm leading-relaxed"
-      >
-        {lines.map((line, i) => (
+      {game ? (
+        <div className="flex min-h-[28rem] items-center justify-center p-4">
+          <SnakeGame onExit={exitGame} />
+        </div>
+      ) : (
+        <>
+          {/* Output + input */}
           <div
-            key={i}
-            className={`whitespace-pre-wrap break-words ${
-              line.kind === "error" ? "text-red-400" : "text-text"
-            }`}
+            ref={scrollRef}
+            onClick={() => inputRef.current?.focus()}
+            className="h-[28rem] overflow-y-auto p-4 font-mono text-sm leading-relaxed"
           >
-            {line.kind === "input" && (
-              <span className="text-primary-light">{PROMPT} </span>
-            )}
-            {line.text || "\u00A0"}
+            {lines.map((line, i) => (
+              <div
+                key={i}
+                className={`whitespace-pre-wrap break-words ${
+                  line.kind === "error" ? "text-red-400" : "text-text"
+                }`}
+              >
+                {line.kind === "input" && (
+                  <span className="text-primary-light">{PROMPT} </span>
+                )}
+                {line.text || "\u00A0"}
+              </div>
+            ))}
+
+            <form onSubmit={onSubmit} className="flex gap-2">
+              <label
+                htmlFor="terminal-input"
+                className="shrink-0 text-primary-light"
+              >
+                {PROMPT}
+              </label>
+              <input
+                id="terminal-input"
+                ref={inputRef}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={onKeyDown}
+                autoComplete="off"
+                autoCapitalize="off"
+                autoCorrect="off"
+                spellCheck={false}
+                className="min-w-0 flex-1 bg-transparent text-text caret-primary outline-none"
+              />
+            </form>
           </div>
-        ))}
 
-        <form onSubmit={onSubmit} className="flex gap-2">
-          <label
-            htmlFor="terminal-input"
-            className="shrink-0 text-primary-light"
-          >
-            {PROMPT}
-          </label>
-          <input
-            id="terminal-input"
-            ref={inputRef}
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={onKeyDown}
-            autoComplete="off"
-            autoCapitalize="off"
-            autoCorrect="off"
-            spellCheck={false}
-            className="min-w-0 flex-1 bg-transparent text-text caret-primary outline-none"
-          />
-        </form>
-      </div>
-
-      {/* Mobile shortcut chips */}
-      <div className="flex flex-wrap gap-2 border-t border-border p-3">
-        {CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            onClick={() => run(chip)}
-            className="rounded-md border border-border px-3 py-1 font-mono text-xs text-muted transition hover:border-primary hover:text-primary-light"
-          >
-            {chip}
-          </button>
-        ))}
-      </div>
+          {/* Mobile shortcut chips */}
+          <div className="flex flex-wrap gap-2 border-t border-border p-3">
+            {CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => run(chip)}
+                className="rounded-md border border-border px-3 py-1 font-mono text-xs text-muted transition hover:border-primary hover:text-primary-light"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

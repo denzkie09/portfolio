@@ -44,6 +44,16 @@ export const commands: Record<string, Command> = {
         ...g.skills.map((s) => `  ${s.name.padEnd(14)}${bar(s.level)}`),
         "",
       ]),
+      
+  },
+  snake: {
+    description: "Play snake (arrow keys or WASD, Esc to quit)",
+    run: () => [],
+  },
+
+  play: {
+    description: "Alias for snake",
+    run: () => [],
   },
 
   clear: {
