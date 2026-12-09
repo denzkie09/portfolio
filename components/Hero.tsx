@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import Sandbox from "@/components/Sandbox";
 
 const COMMAND = "npm run explore";
 
@@ -59,10 +60,7 @@ export default function Hero() {
           </Link>
         </div>
 
-        {/* Sandbox placeholder (built in Week 2) */}
-        <div className="mt-16 flex h-64 items-center justify-center rounded-xl border border-dashed border-border bg-surface/50 font-mono text-sm text-muted">
-          Interactive sandbox coming in Week 2
-        </div>
+        <Sandbox />
       </div>
     </section>
   );
