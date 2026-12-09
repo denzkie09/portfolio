@@ -1,0 +1,53 @@
+import { about, projects, skillGroups } from "./terminal-data";
+
+export type Command = {
+  description: string;
+  run: (args: string[]) => string[];
+};
+
+const bar = (level: number) =>
+  "█".repeat(level * 2) + "░".repeat(10 - level * 2);
+
+export const commands: Record<string, Command> = {
+  help: {
+    description: "List all commands",
+    run: () => [
+      "Available commands:",
+      "",
+      ...Object.entries(commands).map(
+        ([name, cmd]) => `  ${name.padEnd(10)}${cmd.description}`
+      ),
+    ],
+  },
+
+  about: {
+    description: "Short bio and profile",
+    run: () => about,
+  },
+
+  projects: {
+    description: "List my projects",
+    run: () =>
+      projects.flatMap((p) => [
+        p.name,
+        `  ${p.description}`,
+        ...(p.stack ? [`  stack: ${p.stack}`] : []),
+        "",
+      ]),
+  },
+
+  skills: {
+    description: "Show my skills matrix",
+    run: () =>
+      skillGroups.flatMap((g) => [
+        g.group,
+        ...g.skills.map((s) => `  ${s.name.padEnd(14)}${bar(s.level)}`),
+        "",
+      ]),
+  },
+
+  clear: {
+    description: "Clear the terminal",
+    run: () => [],
+  },
+};
