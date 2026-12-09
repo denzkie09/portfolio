@@ -7,6 +7,8 @@ type Edge = { from: string; to: string };
 
 const NODE_W = 120;
 const NODE_H = 44;
+const PORT_R = 6;
+const PORT_HIT = 12;
 
 const COLORS = {
   bg: "#0f0d1a",
@@ -36,12 +38,16 @@ export default function Sandbox() {
     ];
 
     let hoveredId: string | null = null;
+    let hoveredPortId: string | null = null;
     let drag: { id: string; dx: number; dy: number } | null = null;
+    let link: { from: string; x: number; y: number } | null = null;
     let frameId = 0;
 
     const findNode = (id: string) => nodes.find((n) => n.id === id);
 
-    const hitTest = (x: number, y: number) => {
+    const portPos = (n: SandboxNode) => ({ x: n.x + NODE_W / 2, y: n.y });
+
+    const hitNode = (x: number, y: number) => {
       for (let i = nodes.length - 1; i >= 0; i--) {
         const n = nodes[i];
         if (
@@ -55,6 +61,19 @@ export default function Sandbox() {
       }
       return null;
     };
+
+    const hitPort = (x: number, y: number) => {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const p = portPos(nodes[i]);
+        if (Math.hypot(x - p.x, y - p.y) <= PORT_HIT) return nodes[i];
+      }
+      return null;
+    };
+
+    const hasEdge = (a: string, b: string) =>
+      edges.some(
+        (e) => (e.from === a && e.to === b) || (e.from === b && e.to === a)
+      );
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
@@ -86,7 +105,16 @@ export default function Sandbox() {
 
     const onPointerDown = (e: PointerEvent) => {
       const { x, y } = getPoint(e);
-      const hit = hitTest(x, y);
+
+      const port = hitPort(x, y);
+      if (port) {
+        link = { from: port.id, x, y };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.style.cursor = "crosshair";
+        return;
+      }
+
+      const hit = hitNode(x, y);
       if (!hit) return;
       drag = { id: hit.id, dx: x - hit.x, dy: y - hit.y };
       canvas.setPointerCapture(e.pointerId);
@@ -95,6 +123,13 @@ export default function Sandbox() {
 
     const onPointerMove = (e: PointerEvent) => {
       const { x, y } = getPoint(e);
+
+      if (link) {
+        link.x = x;
+        link.y = y;
+        return;
+      }
+
       if (drag) {
         const n = findNode(drag.id);
         if (n) {
@@ -103,16 +138,32 @@ export default function Sandbox() {
         }
         return;
       }
-      const hit = hitTest(x, y);
+
+      const port = hitPort(x, y);
+      const hit = hitNode(x, y);
+      hoveredPortId = port ? port.id : null;
       hoveredId = hit ? hit.id : null;
-      canvas.style.cursor = hit ? "grab" : "default";
+      canvas.style.cursor = port ? "crosshair" : hit ? "grab" : "default";
     };
 
     const onPointerUp = (e: PointerEvent) => {
-      if (!drag) return;
-      drag = null;
-      canvas.releasePointerCapture(e.pointerId);
-      canvas.style.cursor = hoveredId ? "grab" : "default";
+      if (link) {
+        const { x, y } = getPoint(e);
+        const target = hitNode(x, y);
+        if (target && target.id !== link.from && !hasEdge(link.from, target.id)) {
+          edges.push({ from: link.from, to: target.id });
+        }
+        link = null;
+        canvas.releasePointerCapture(e.pointerId);
+        canvas.style.cursor = "default";
+        return;
+      }
+
+      if (drag) {
+        drag = null;
+        canvas.releasePointerCapture(e.pointerId);
+        canvas.style.cursor = hoveredId ? "grab" : "default";
+      }
     };
 
     const draw = () => {
@@ -133,13 +184,34 @@ export default function Sandbox() {
         ctx.stroke();
       }
 
+      // Temporary line while connecting
+      let linkTargetId: string | null = null;
+      if (link) {
+        const from = findNode(link.from);
+        if (from) {
+          const p = portPos(from);
+          const target = hitNode(link.x, link.y);
+          if (target && target.id !== link.from) linkTargetId = target.id;
+
+          ctx.strokeStyle = COLORS.accentLight;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(link.x, link.y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
+
       // Nodes
       ctx.font = "500 14px ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       for (const n of nodes) {
-        const active = n.id === hoveredId || drag?.id === n.id;
-        ctx.fillStyle = COLORS.node;
+        const active =
+          n.id === hoveredId || drag?.id === n.id || n.id === linkTargetId;
+        ctx.fillStyle = n.id === linkTargetId ? COLORS.accent : COLORS.node;
         ctx.strokeStyle = active ? COLORS.accentLight : COLORS.accent;
         ctx.lineWidth = active ? 2.5 : 1.5;
         ctx.beginPath();
@@ -148,6 +220,14 @@ export default function Sandbox() {
         ctx.stroke();
         ctx.fillStyle = COLORS.text;
         ctx.fillText(n.label, n.x, n.y);
+
+        // Port
+        const p = portPos(n);
+        const portActive = n.id === hoveredPortId || link?.from === n.id;
+        ctx.fillStyle = portActive ? COLORS.accentLight : COLORS.accent;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, portActive ? PORT_R + 1.5 : PORT_R, 0, Math.PI * 2);
+        ctx.fill();
       }
 
       frameId = requestAnimationFrame(draw);
@@ -176,11 +256,11 @@ export default function Sandbox() {
     <div className="mt-16 overflow-hidden rounded-xl border border-border bg-surface">
       <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-xs text-muted">
         <span>interactive-sandbox</span>
-        <span>drag the nodes</span>
+        <span>drag nodes · drag from the dot to connect</span>
       </div>
       <canvas
         ref={canvasRef}
-        aria-label="Interactive system diagram. Drag the nodes to rearrange them."
+        aria-label="Interactive system diagram. Drag nodes to rearrange them, or drag from a node's dot to another node to connect them."
         className="block h-72 w-full touch-none"
       />
     </div>
