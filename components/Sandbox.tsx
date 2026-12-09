@@ -4,6 +4,13 @@ import { useEffect, useRef } from "react";
 
 type SandboxNode = { id: string; label: string; x: number; y: number };
 type Edge = { from: string; to: string };
+type Packet = {
+  from: string;
+  to: string;
+  start: number;
+  dur: number;
+  cum: number;
+};
 
 const NODE_W = 120;
 const NODE_H = 44;
@@ -17,10 +24,12 @@ const COLORS = {
   accent: "#7c3aed",
   accentLight: "#8b5cf6",
   text: "#e8e6f2",
+  muted: "#8b87a3",
 };
 
 export default function Sandbox() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const pingRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -42,6 +51,12 @@ export default function Sandbox() {
     let drag: { id: string; dx: number; dy: number } | null = null;
     let link: { from: string; x: number; y: number } | null = null;
     let frameId = 0;
+
+    // Ping state
+    let packets: Packet[] = [];
+    let results = new Map<string, number>();
+    let queued = new Set<string>();
+    let pingActive = false;
 
     const findNode = (id: string) => nodes.find((n) => n.id === id);
 
@@ -74,6 +89,37 @@ export default function Sandbox() {
       edges.some(
         (e) => (e.from === a && e.to === b) || (e.from === b && e.to === a)
       );
+
+    const spawnFrom = (id: string, cum: number, now: number) => {
+      const a = findNode(id);
+      if (!a) return;
+      for (const e of edges) {
+        const otherId = e.from === id ? e.to : e.to === id ? e.from : null;
+        if (!otherId || queued.has(otherId)) continue;
+        const b = findNode(otherId);
+        if (!b) continue;
+        const hop = Math.round(
+          Math.hypot(a.x - b.x, a.y - b.y) * 0.1 + 4 + Math.random() * 8
+        );
+        queued.add(otherId);
+        packets.push({
+          from: id,
+          to: otherId,
+          start: now,
+          dur: hop * 12,
+          cum: cum + hop,
+        });
+      }
+    };
+
+    const runPing = () => {
+      const now = performance.now();
+      packets = [];
+      results = new Map([["frontend", 0]]);
+      queued = new Set(["frontend"]);
+      pingActive = true;
+      spawnFrom("frontend", 0, now);
+    };
 
     const resize = () => {
       const dpr = window.devicePixelRatio || 1;
@@ -167,6 +213,23 @@ export default function Sandbox() {
     };
 
     const draw = () => {
+      const now = performance.now();
+
+      // Advance the ping: packets that arrived reveal their node and spawn the next hop
+      if (pingActive) {
+        const current = packets;
+        packets = [];
+        for (const p of current) {
+          if (now - p.start >= p.dur) {
+            results.set(p.to, p.cum);
+            spawnFrom(p.to, p.cum, now);
+          } else {
+            packets.push(p);
+          }
+        }
+      }
+      const finished = pingActive && packets.length === 0;
+
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = COLORS.bg;
       ctx.fillRect(0, 0, width, height);
@@ -191,7 +254,9 @@ export default function Sandbox() {
         if (from) {
           const p = portPos(from);
           const target = hitNode(link.x, link.y);
-          if (target && target.id !== link.from) linkTargetId = target.id;
+          if (target && target.id !== link.from && !hasEdge(link.from, target.id)) {
+            linkTargetId = target.id;
+          }
 
           ctx.strokeStyle = COLORS.accentLight;
           ctx.lineWidth = 2;
@@ -202,6 +267,21 @@ export default function Sandbox() {
           ctx.stroke();
           ctx.setLineDash([]);
         }
+      }
+
+      // Ping packets
+      for (const p of packets) {
+        const a = findNode(p.from);
+        const b = findNode(p.to);
+        if (!a || !b) continue;
+        const t = Math.min((now - p.start) / p.dur, 1);
+        ctx.shadowColor = COLORS.accentLight;
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = COLORS.text;
+        ctx.beginPath();
+        ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
       }
 
       // Nodes
@@ -230,9 +310,30 @@ export default function Sandbox() {
         ctx.fill();
       }
 
+      // Ping results under each node
+      if (pingActive) {
+        ctx.font = "12px ui-monospace, monospace";
+        for (const n of nodes) {
+          let text: string | null = null;
+          let color = COLORS.accentLight;
+          if (results.has(n.id)) {
+            text = n.id === "frontend" ? "origin" : `${results.get(n.id)} ms`;
+          } else if (finished) {
+            text = "no route";
+            color = COLORS.muted;
+          }
+          if (!text) continue;
+          const below = n.y + NODE_H / 2 + 18 <= height;
+          const ly = below ? n.y + NODE_H / 2 + 12 : n.y - NODE_H / 2 - 12;
+          ctx.fillStyle = color;
+          ctx.fillText(text, n.x, ly);
+        }
+      }
+
       frameId = requestAnimationFrame(draw);
     };
 
+    pingRef.current = runPing;
     resize();
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
@@ -243,6 +344,7 @@ export default function Sandbox() {
     frameId = requestAnimationFrame(draw);
 
     return () => {
+      pingRef.current = null;
       cancelAnimationFrame(frameId);
       observer.disconnect();
       canvas.removeEventListener("pointerdown", onPointerDown);
@@ -254,13 +356,24 @@ export default function Sandbox() {
 
   return (
     <div className="mt-16 overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-xs text-muted">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2 font-mono text-xs text-muted">
         <span>interactive-sandbox</span>
-        <span>drag nodes · drag from the dot to connect</span>
+        <div className="flex items-center gap-3">
+          <span className="hidden sm:inline">
+            drag nodes · drag from the dot to connect
+          </span>
+          <button
+            type="button"
+            onClick={() => pingRef.current?.()}
+            className="rounded-md bg-primary px-3 py-1 font-medium text-white transition hover:bg-primary-deep"
+          >
+            Run ping test
+          </button>
+        </div>
       </div>
       <canvas
         ref={canvasRef}
-        aria-label="Interactive system diagram. Drag nodes to rearrange them, or drag from a node's dot to another node to connect them."
+        aria-label="Interactive system diagram. Drag nodes to rearrange them, or drag from a node's dot to another node to connect them. Use the Run ping test button to send packets from the Frontend node."
         className="block h-72 w-full touch-none"
       />
     </div>
