@@ -15,12 +15,16 @@ const SnakeGame = dynamic(() => import("@/components/SnakeGame"), {
 type Line = { kind: "input" | "output" | "error"; text: string };
 
 const WELCOME = [
-  "Welcome to my interactive terminal.",
+  "+---------------------------+",
+  "|  John Denlie Pahang       |",
+  "|  Full-stack developer     |",
+  "+---------------------------+",
+  "",
   "Type 'help' to see available commands.",
   "Tip: Tab autocompletes, and the Up/Down arrows browse your history.",
 ];
 
-const CHIPS = ["help", "about", "projects", "skills", "snake", "clear"];
+const CHIPS = ["help", "about", "projects", "skills", "contact", "snake", "clear"];
 
 function commonPrefix(words: string[]) {
   let prefix = words[0] ?? "";

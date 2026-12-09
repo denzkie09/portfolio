@@ -1,7 +1,5 @@
 export const PROMPT = "denlie@dev-portfolio:~$";
 
-// Edit everything below so it says what you want visitors to read.
-
 export const about = [
   "John Denlie Pahang",
   "Computer Engineering graduate from the University of Cebu, based in Cebu, Philippines.",
@@ -25,7 +23,6 @@ export const projects: { name: string; description: string; stack?: string }[] =
   },
 ];
 
-// level is 1 to 5. Set these honestly.
 export const skillGroups: {
   group: string;
   skills: { name: string; level: number }[];
@@ -52,3 +49,8 @@ export const skillGroups: {
     skills: [{ name: "Solidity", level: 3 }],
   },
 ];
+
+export const contact = {
+  email: "johndenlietitopahang@gmail.com",
+  github: "https://github.com/denzkie09",
+};

@@ -1,4 +1,4 @@
-import { about, projects, skillGroups } from "./terminal-data";
+import { about, contact, projects, skillGroups } from "./terminal-data";
 
 export type Command = {
   description: string;
@@ -6,7 +6,7 @@ export type Command = {
 };
 
 const bar = (level: number) =>
-  "█".repeat(level * 2) + "░".repeat(10 - level * 2);
+  `[${"#".repeat(level * 2)}${".".repeat(10 - level * 2)}]`;
 
 export const commands: Record<string, Command> = {
   help: {
@@ -44,8 +44,38 @@ export const commands: Record<string, Command> = {
         ...g.skills.map((s) => `  ${s.name.padEnd(14)}${bar(s.level)}`),
         "",
       ]),
-      
   },
+
+  contact: {
+    description: "How to reach me",
+    run: () => [
+      `  email   ${contact.email}`,
+      `  github  ${contact.github}`,
+    ],
+  },
+
+  whoami: {
+    description: "Who is this?",
+    run: () => ["denlie: full-stack developer from Cebu, Philippines"],
+  },
+
+  date: {
+    description: "Show the current date and time",
+    run: () => [new Date().toString()],
+  },
+
+  echo: {
+    description: "Print text back, e.g. echo hello",
+    run: (args) => [args.join(" ")],
+  },
+
+  sudo: {
+    description: "Try it",
+    run: () => [
+      "denlie is not in the sudoers file. This incident will be reported.",
+    ],
+  },
+
   snake: {
     description: "Play snake (arrow keys or WASD, Esc to quit)",
     run: () => [],
