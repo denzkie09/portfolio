@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import BookingWidget from "@/components/BookingWidget";
 import ContactForm from "@/components/ContactForm";
 import LatencyPing from "@/components/LatencyPing";
 import { contact } from "@/lib/terminal-data";
@@ -13,7 +14,7 @@ export default function ContactPage() {
         Let&apos;s build together
       </h1>
       <p className="mt-4 max-w-2xl text-lg text-muted">
-        Send me a message and I&apos;ll get back to you.
+        Send me a message, or book a quick chat below.
       </p>
 
       <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
@@ -46,6 +47,10 @@ export default function ContactPage() {
             </ul>
           </div>
         </div>
+      </div>
+
+      <div className="mt-8">
+        <BookingWidget />
       </div>
     </section>
   );
