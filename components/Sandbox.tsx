@@ -167,6 +167,16 @@ export default function Sandbox() {
       canvas.style.cursor = "grabbing";
     };
 
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = t.clientX - rect.left;
+      const y = t.clientY - rect.top;
+      // Only block page scrolling when the finger lands on a node or a dot
+      if (hitPort(x, y) || hitNode(x, y)) e.preventDefault();
+    };
+
     const onPointerMove = (e: PointerEvent) => {
       const { x, y } = getPoint(e);
 
@@ -341,6 +351,7 @@ export default function Sandbox() {
     canvas.addEventListener("pointermove", onPointerMove);
     canvas.addEventListener("pointerup", onPointerUp);
     canvas.addEventListener("pointercancel", onPointerUp);
+    canvas.addEventListener("touchstart", onTouchStart, { passive: false });
     frameId = requestAnimationFrame(draw);
 
     return () => {
@@ -351,6 +362,7 @@ export default function Sandbox() {
       canvas.removeEventListener("pointermove", onPointerMove);
       canvas.removeEventListener("pointerup", onPointerUp);
       canvas.removeEventListener("pointercancel", onPointerUp);
+      canvas.removeEventListener("touchstart", onTouchStart);
     };
   }, []);
 
@@ -374,7 +386,7 @@ export default function Sandbox() {
       <canvas
         ref={canvasRef}
         aria-label="Interactive system diagram. Drag nodes to rearrange them, or drag from a node's dot to another node to connect them. Use the Run ping test button to send packets from the Frontend node."
-        className="block h-72 w-full touch-none"
+        className="block h-72 w-full touch-pan-y"
       />
     </div>
   );

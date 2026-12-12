@@ -1,4 +1,6 @@
-import { about, contact, projects, skillGroups } from "./terminal-data";
+import { about, contact } from "./terminal-data";
+import { projects } from "./projects-data";
+import { skillGroups } from "./skills-data";
 
 export type Command = {
   description: string;
@@ -25,13 +27,13 @@ export const commands: Record<string, Command> = {
     run: () => about,
   },
 
-  projects: {
+    projects: {
     description: "List my projects",
     run: () =>
       projects.flatMap((p) => [
-        p.name,
-        `  ${p.description}`,
-        ...(p.stack ? [`  stack: ${p.stack}`] : []),
+        p.title,
+        `  ${p.summary}`,
+        `  stack: ${p.stack.join(", ")}`,
         "",
       ]),
   },
