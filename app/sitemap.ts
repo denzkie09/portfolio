@@ -1,12 +1,11 @@
 import type { MetadataRoute } from "next";
-
-const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site";
 
 const routes = ["", "/projects", "/terminal", "/skills", "/experience", "/contact"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
-    url: `${base}${route}`,
-    lastModified: new Date(),
+    url: `${SITE_URL}${route}`,
+    lastModified: new Date("2026-12-12"),
   }));
 }

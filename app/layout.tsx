@@ -4,6 +4,7 @@ import "./globals.css";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import Navbar from "@/components/Navbar";
+import { SITE_URL } from "@/lib/site";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -16,9 +17,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
-  ),
+    metadataBase: new URL(SITE_URL),
+    
   title: {
     default: "John Denlie Pahang | Developer Portfolio",
     template: "%s | John Denlie Pahang",
