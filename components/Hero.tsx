@@ -10,6 +10,12 @@ export default function Hero() {
   const [typed, setTyped] = useState("");
 
   useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      const t = setTimeout(() => setTyped(COMMAND), 0);
+      return () => clearTimeout(t);
+    }
+
     let i = 0;
     const id = setInterval(() => {
       i++;

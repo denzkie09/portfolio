@@ -34,3 +34,28 @@ body {
 .caret {
   animation: blink 1s step-end infinite;
 }
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-light);
+  outline-offset: 2px;
+}
+
+/* The terminal input already shows a caret, so skip the box around it */
+#terminal-input:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .caret {
+    animation: none;
+  }
+}
