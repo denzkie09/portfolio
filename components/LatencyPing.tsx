@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 type State =
   | { status: "testing" }
@@ -9,28 +9,36 @@ type State =
 
 export default function LatencyPing() {
   const [state, setState] = useState<State>({ status: "testing" });
-
-  const measure = useCallback(async () => {
-    try {
-      const samples: number[] = [];
-      for (let i = 0; i < 5; i++) {
-        const start = performance.now();
-        const res = await fetch(`/api/ping?t=${Date.now()}-${i}`, {
-          cache: "no-store",
-        });
-        if (!res.ok) throw new Error("ping failed");
-        samples.push(performance.now() - start);
-      }
-      samples.sort((a, b) => a - b);
-      setState({ status: "done", ms: Math.round(samples[2]) });
-    } catch {
-      setState({ status: "error" });
-    }
-  }, []);
+  const [run, setRun] = useState(0);
 
   useEffect(() => {
+    let cancelled = false;
+
+    const measure = async () => {
+      try {
+        const samples: number[] = [];
+        for (let i = 0; i < 5; i++) {
+          const start = performance.now();
+          const res = await fetch(`/api/ping?t=${Date.now()}-${i}`, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error("ping failed");
+          samples.push(performance.now() - start);
+        }
+        samples.sort((a, b) => a - b);
+        if (!cancelled) {
+          setState({ status: "done", ms: Math.round(samples[2]) });
+        }
+      } catch {
+        if (!cancelled) setState({ status: "error" });
+      }
+    };
+
     void measure();
-  }, [measure]);
+    return () => {
+      cancelled = true;
+    };
+  }, [run]);
 
   const dot =
     state.status === "done"
@@ -56,7 +64,9 @@ export default function LatencyPing() {
 
   return (
     <div className="rounded-xl border border-border bg-surface p-5">
-      <p className="font-mono text-xs text-primary-light">// live connection</p>
+      <p className="font-mono text-xs text-primary-light">
+        {"// live connection"}
+      </p>
       <div className="mt-3 flex items-center gap-3" aria-live="polite">
         <span className={`h-3 w-3 rounded-full ${dot}`} />
         <p className="text-3xl font-bold">
@@ -71,7 +81,7 @@ export default function LatencyPing() {
         type="button"
         onClick={() => {
           setState({ status: "testing" });
-          void measure();
+          setRun((r) => r + 1);
         }}
         className="mt-4 rounded-md border border-border px-3 py-1 font-mono text-xs text-muted transition hover:border-primary hover:text-primary-light"
       >

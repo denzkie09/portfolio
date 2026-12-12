@@ -41,7 +41,7 @@ export default function BookingWidget() {
     >
       <div className="border-b border-border px-5 py-3">
         <p className="font-mono text-xs text-primary-light">
-          // book a 15-minute chat
+          {"// book a 15-minute chat //"}
         </p>
       </div>
 

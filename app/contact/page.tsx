@@ -24,7 +24,7 @@ export default function ContactPage() {
           <LatencyPing />
 
           <div className="rounded-xl border border-border bg-surface p-5">
-            <p className="font-mono text-xs text-primary-light">// elsewhere</p>
+            <p className="font-mono text-xs text-primary-light">{"// elsewhere"}</p>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
                 <a

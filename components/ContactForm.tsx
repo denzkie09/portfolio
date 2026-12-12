@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { contactSchema, type ContactValues } from "@/lib/contact-schema";
 
 type Status = "idle" | "sending" | "sent" | "error";
@@ -19,14 +19,15 @@ export default function ContactForm() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ContactValues>({
     resolver: zodResolver(contactSchema),
     mode: "onTouched",
   });
 
-  const length = watch("message")?.length ?? 0;
+  const message = useWatch({ control, name: "message" });
+  const length = message?.length ?? 0;
 
   const onSubmit = async (values: ContactValues) => {
     setStatus("sending");
