@@ -1,22 +1,25 @@
 @import "tailwindcss";
 
 @theme {
-  --color-base: #07060d;
-  --color-surface: #0f0d1a;
-  --color-surface-2: #161326;
-  --color-border: #2a2540;
+  --color-base: #08080a;
+  --color-surface: #141318;
+  --color-surface-2: #1c1a22;
+  --color-border: #2a2830;
 
-  --color-primary: #6d28d9;
-  --color-primary-light: #a78bfa;
-  --color-primary-deep: #4c1d95;
+  --color-primary: #8f3fe0;
+  --color-primary-light: #b58af2;
+  --color-primary-deep: #4b1d8f;
 
-  --color-text: #e8e6f2;
-  --color-muted: #8b87a3;
+  --color-text: #ece9f1;
+  --color-muted: #8e8a99;
 }
+
 @theme inline {
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-serif: var(--font-source-serif), Georgia, serif;
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
+
 html {
   color-scheme: dark;
 }
@@ -25,6 +28,24 @@ body {
   background: var(--color-base);
   color: var(--color-text);
 }
+
+@layer base {
+  h1 {
+    font-weight: 800;
+    font-variation-settings: "wdth" 70;
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+  }
+}
+
+@layer components {
+  .display {
+    font-weight: 800;
+    font-variation-settings: "wdth" 70;
+    letter-spacing: -0.01em;
+  }
+}
+
 @keyframes blink {
   50% {
     opacity: 0;
