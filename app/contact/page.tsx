@@ -47,6 +47,16 @@ export default function ContactPage() {
               Cebu, Philippines (UTC+8)
             </p>
           </div>
+                    <div>
+            <h2 className="display text-2xl">Résumé</h2>
+            <a
+              href="/John-Denlie-Pahang-Resume.pdf"
+              download
+              className={`mt-2 inline-block font-serif text-lg ${linkClass}`}
+            >
+              Download PDF ↓
+            </a>
+          </div>
         </aside>
       </div>
 
