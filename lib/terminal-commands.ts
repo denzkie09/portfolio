@@ -7,9 +7,6 @@ export type Command = {
   run: (args: string[]) => string[];
 };
 
-const bar = (level: number) =>
-  `[${"#".repeat(level * 2)}${".".repeat(10 - level * 2)}]`;
-
 export const commands: Record<string, Command> = {
   help: {
     description: "List all commands",
@@ -39,11 +36,11 @@ export const commands: Record<string, Command> = {
   },
 
   skills: {
-    description: "Show my skills matrix",
+    description: "What I work with",
     run: () =>
       skillGroups.flatMap((g) => [
         g.group,
-        ...g.skills.map((s) => `  ${s.name.padEnd(14)}${bar(s.level)}`),
+        `  ${g.skills.map((s) => s.name).join(", ")}`,
         "",
       ]),
   },
