@@ -61,7 +61,7 @@ export default function Terminal() {
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const run = (raw: string) => {
+  const run = async (raw: string) => {
     const trimmed = raw.trim();
     const echo: Line = { kind: "input", text: raw };
 
@@ -106,15 +106,14 @@ export default function Terminal() {
       return;
     }
 
-    const output: Line[] = commands[key]
-      .run(args)
-      .map((text) => ({ kind: "output", text }));
+    const result = await commands[key].run(args);
+    const output: Line[] = result.map((text) => ({ kind: "output", text }));
     setLines((prev) => [...prev, echo, ...output]);
   };
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    run(input);
+    void run(input);
     setInput("");
     cursorRef.current = -1;
     draftRef.current = "";
