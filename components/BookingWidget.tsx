@@ -5,9 +5,7 @@ import { useState } from "react";
 
 const Cal = dynamic(() => import("@calcom/embed-react"), {
   ssr: false,
-  loading: () => (
-    <p className="p-6 font-mono text-sm text-muted">Loading calendar…</p>
-  ),
+  loading: () => <p className="p-6 text-muted">Loading calendar…</p>,
 });
 
 const CAL_LINK = process.env.NEXT_PUBLIC_CAL_LINK;
@@ -16,18 +14,18 @@ export default function BookingWidget() {
   const [loaded, setLoaded] = useState(false);
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="border-b border-border px-5 py-3">
-        <p className="font-mono text-xs text-primary-light">
-          {"// book a 15-minute chat"}
+    <div className="border border-border bg-surface">
+      <div className="border-b border-border p-6">
+        <h2 className="display text-3xl">Prefer to talk?</h2>
+        <p className="mt-2 font-serif text-lg text-text/80">
+          Book a 15-minute chat.
         </p>
       </div>
 
       {!CAL_LINK ? (
-        <div className="flex h-48 items-center justify-center px-6 text-center font-mono text-sm text-muted">
-          Booking calendar coming soon. For now, send a message with the form
-          above.
-        </div>
+        <p className="p-6 font-serif text-muted">
+          The booking calendar isn&apos;t set up yet. Please use the form above.
+        </p>
       ) : loaded ? (
         <div className="h-[620px] overflow-y-auto">
           <Cal
@@ -37,15 +35,15 @@ export default function BookingWidget() {
           />
         </div>
       ) : (
-        <div className="flex h-48 flex-col items-center justify-center gap-4 px-6 text-center">
-          <p className="max-w-md text-sm text-muted">
-            Pick a time that suits you. The calendar is provided by Cal.com and
-            only loads when you ask for it.
+        <div className="flex flex-col items-start gap-4 p-6">
+          <p className="max-w-md font-serif text-muted">
+            The calendar is provided by Cal.com, so it only loads when you ask
+            for it.
           </p>
           <button
             type="button"
             onClick={() => setLoaded(true)}
-            className="rounded-lg bg-primary px-5 py-2 font-medium text-white transition hover:bg-primary-deep"
+            className="bg-primary px-5 py-2 font-medium text-white transition hover:bg-primary-deep"
           >
             Show available times
           </button>

@@ -4,7 +4,7 @@ import { skillGroups } from "./skills-data";
 
 export type Command = {
   description: string;
-  run: (args: string[]) => string[];
+  run: (args: string[]) => string[] | Promise<string[]>;
 };
 
 export const commands: Record<string, Command> = {
@@ -73,6 +73,31 @@ export const commands: Record<string, Command> = {
     run: () => [
       "denlie is not in the sudoers file. This incident will be reported.",
     ],
+  },
+
+  ping: {
+    description: "Measure the round trip to this site",
+    run: async () => {
+      try {
+        const samples: number[] = [];
+        for (let i = 0; i < 5; i++) {
+          const start = performance.now();
+          const res = await fetch(`/api/ping?t=${Date.now()}-${i}`, {
+            cache: "no-store",
+          });
+          if (!res.ok) throw new Error("ping failed");
+          samples.push(performance.now() - start);
+        }
+        const sorted = [...samples].sort((a, b) => a - b);
+        return [
+          ...samples.map((ms, i) => `reply ${i + 1}: ${Math.round(ms)} ms`),
+          "",
+          `median: ${Math.round(sorted[2])} ms`,
+        ];
+      } catch {
+        return ["ping failed: could not reach the server."];
+      }
+    },
   },
 
   snake: {

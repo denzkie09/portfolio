@@ -1,15 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { AnimatePresence, motion } from "framer-motion";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { contactSchema, type ContactValues } from "@/lib/contact-schema";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
-const base =
-  "w-full rounded-lg border bg-surface-2 px-4 py-3 text-sm text-text outline-none transition placeholder:text-muted focus:border-primary";
+const field =
+  "w-full border bg-surface px-4 py-3 text-base text-text outline-none transition placeholder:text-muted focus:border-primary-light";
+const labelClass = "mb-2 block text-sm text-muted";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -54,33 +54,24 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <motion.div
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="rounded-xl border border-primary bg-surface p-8"
-      >
-        <p className="font-mono text-sm text-primary-light">message sent</p>
-        <h2 className="mt-3 text-2xl font-bold">Thanks for reaching out.</h2>
-        <p className="mt-2 text-muted">
-          I&apos;ll read it and get back to you soon.
+      <div className="border-l-2 border-primary-light pl-6">
+        <h2 className="display text-4xl">Message sent.</h2>
+        <p className="mt-3 font-serif text-lg text-text/80">
+          Thanks for reaching out. I&apos;ll read it and reply by email.
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mt-6 rounded-lg border border-border px-4 py-2 font-mono text-sm text-muted transition hover:border-primary hover:text-primary-light"
+          className="mt-6 border-b border-border pb-0.5 text-muted transition-colors hover:border-primary-light hover:text-text"
         >
           Send another
         </button>
-      </motion.div>
+      </div>
     );
   }
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5 rounded-xl border border-border bg-surface p-6 sm:p-8"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-6">
       {/* Honeypot, hidden from people and screen readers */}
       <div aria-hidden className="absolute left-[-9999px]">
         <label>
@@ -95,17 +86,16 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="name" className="mb-2 block font-mono text-xs text-muted">
+        <label htmlFor="name" className={labelClass}>
           Name
         </label>
         <input
           id="name"
           type="text"
           autoComplete="name"
-          placeholder="Your name"
           aria-invalid={!!errors.name}
           aria-describedby={errors.name ? "name-error" : undefined}
-          className={`${base} ${errors.name ? "border-red-400" : "border-border"}`}
+          className={`${field} ${errors.name ? "border-red-400" : "border-border"}`}
           {...register("name")}
         />
         {errors.name && (
@@ -116,17 +106,16 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="email" className="mb-2 block font-mono text-xs text-muted">
+        <label htmlFor="email" className={labelClass}>
           Email
         </label>
         <input
           id="email"
           type="email"
           autoComplete="email"
-          placeholder="you@example.com"
           aria-invalid={!!errors.email}
           aria-describedby={errors.email ? "email-error" : undefined}
-          className={`${base} ${errors.email ? "border-red-400" : "border-border"}`}
+          className={`${field} ${errors.email ? "border-red-400" : "border-border"}`}
           {...register("email")}
         />
         {errors.email && (
@@ -137,16 +126,15 @@ export default function ContactForm() {
       </div>
 
       <div>
-        <label htmlFor="message" className="mb-2 block font-mono text-xs text-muted">
+        <label htmlFor="message" className={labelClass}>
           Message
         </label>
         <textarea
           id="message"
-          rows={6}
-          placeholder="What would you like to talk about?"
+          rows={7}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? "message-error" : undefined}
-          className={`${base} resize-y ${
+          className={`${field} resize-y ${
             errors.message ? "border-red-400" : "border-border"
           }`}
           {...register("message")}
@@ -159,11 +147,7 @@ export default function ContactForm() {
           ) : (
             <span />
           )}
-          <span
-            className={`font-mono text-xs ${
-              length > 2000 ? "text-red-400" : "text-muted"
-            }`}
-          >
+          <span className={length > 2000 ? "text-red-400" : "text-muted"}>
             {length}/2000
           </span>
         </div>
@@ -178,24 +162,13 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="rounded-lg bg-primary px-6 py-3 font-medium text-white shadow-lg shadow-primary/30 transition hover:bg-primary-deep disabled:cursor-not-allowed disabled:opacity-70"
+        className="bg-primary px-6 py-3 font-medium text-white transition hover:bg-primary-deep disabled:cursor-not-allowed disabled:opacity-70"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.span
-            key={status}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.15 }}
-            className="block"
-          >
-            {status === "sending"
-              ? "Sending…"
-              : status === "error"
-              ? "Try again"
-              : "Send message"}
-          </motion.span>
-        </AnimatePresence>
+        {status === "sending"
+          ? "Sending…"
+          : status === "error"
+          ? "Try again"
+          : "Send message"}
       </button>
     </form>
   );
