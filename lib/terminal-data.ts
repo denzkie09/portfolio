@@ -1,10 +1,11 @@
 export const PROMPT = "denlie@dev-portfolio:~$";
 
 export const about = [
-  "John Denlie Pahang",
-  "Computer Engineering graduate from the University of Cebu, based in Cebu, Philippines.",
-  "Full-stack developer building modern web apps, with Web3 experience",
-  "and a growing interest in game development.",
+  "John Denlie Pahang, web developer in Cebu, Philippines.",
+  "Computer Engineering graduate from the University of Cebu.",
+  "I spent three years repairing computers and setting up networks,",
+  "then taught myself the web stack: Next.js, TypeScript, Supabase.",
+  "I've also written smart contracts for an Ethereum staking platform.",
 ];
 
 export const projects: { name: string; description: string; stack?: string }[] = [
