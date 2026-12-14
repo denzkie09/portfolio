@@ -182,13 +182,10 @@ export default function Terminal() {
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-surface">
+    <div className="overflow-hidden border border-border bg-surface">
       {/* Title bar */}
       <div className="flex items-center gap-2 border-b border-border px-4 py-2">
-        <span className="h-3 w-3 rounded-full bg-primary-deep" />
-        <span className="h-3 w-3 rounded-full bg-primary" />
-        <span className="h-3 w-3 rounded-full bg-primary-light" />
-        <span className="ml-3 font-mono text-xs text-muted">
+        <span className="font-mono text-xs text-muted">
           {game ? "snake.exe" : "denlie@dev-portfolio: ~"}
         </span>
       </div>
