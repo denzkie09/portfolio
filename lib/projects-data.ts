@@ -18,6 +18,7 @@ export type Project = {
   repo?: string; // GitHub URL, leave out if private
   live?: string; // live site URL, leave out if none
   caseStudy?: CaseStudy;
+  image?: { src: string; width: number; height: number; alt: string };
 };
 
 export const categories: Category[] = [
