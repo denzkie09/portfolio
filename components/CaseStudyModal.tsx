@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import type { Project } from "@/lib/projects-data";
 
@@ -39,7 +40,9 @@ export default function CaseStudyModal({
 
   if (!cs) return null;
 
-  const heading = "font-mono text-xs uppercase tracking-wider text-primary-light";
+  const heading = "display text-xl text-primary-light";
+  const linkClass =
+    "border-b border-border pb-0.5 text-muted transition-colors hover:border-primary-light hover:text-text";
 
   return (
     <motion.div
@@ -48,32 +51,23 @@ export default function CaseStudyModal({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.15 }}
       onClick={onClose}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4"
     >
       <motion.div
         role="dialog"
         aria-modal="true"
         aria-labelledby="case-study-title"
-        initial={{ opacity: 0, y: 16, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 16, scale: 0.98 }}
-        transition={{ duration: 0.2 }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 12 }}
+        transition={{ duration: 0.18 }}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-surface p-6 sm:p-8"
+        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto border border-border bg-surface p-6 sm:p-8"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="flex flex-wrap gap-2">
-              {project.categories.map((c) => (
-                <span
-                  key={c}
-                  className="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-xs text-primary-light"
-                >
-                  {c}
-                </span>
-              ))}
-            </div>
-            <h2 id="case-study-title" className="mt-3 text-2xl font-bold">
+            <p className="text-sm text-muted">{project.categories.join(" · ")}</p>
+            <h2 id="case-study-title" className="display mt-1 text-4xl">
               {project.title}
             </h2>
           </div>
@@ -82,38 +76,49 @@ export default function CaseStudyModal({
             type="button"
             onClick={onClose}
             aria-label="Close case study"
-            className="rounded-md border border-border px-3 py-1 font-mono text-sm text-muted transition hover:border-primary hover:text-primary-light"
+            className="border border-border px-3 py-1 text-sm text-muted transition hover:border-primary-light hover:text-text"
           >
-            ✕
+            Close
           </button>
         </div>
 
-        <div className="mt-6 space-y-6">
+        {project.image && (
+          <Image
+            src={project.image.src}
+            alt={project.image.alt}
+            width={project.image.width}
+            height={project.image.height}
+            sizes="(min-width: 672px) 640px, 100vw"
+            className="mt-6 h-auto w-full border border-border"
+          />
+        )}
+
+        <div className="mt-6 space-y-7 font-serif text-lg leading-relaxed text-text/85">
           <section>
-            <h3 className={heading}>Problem</h3>
-            <p className="mt-2 text-muted">{cs.problem}</p>
+            <h3 className={heading}>The problem</h3>
+            <p className="mt-2">{cs.problem}</p>
           </section>
 
           <section>
-            <h3 className={heading}>Solution</h3>
-            <p className="mt-2 text-muted">{cs.solution}</p>
+            <h3 className={heading}>What I built</h3>
+            <p className="mt-2">{cs.solution}</p>
           </section>
 
           {cs.role && (
             <section>
-              <h3 className={heading}>My role</h3>
-              <p className="mt-2 text-muted">{cs.role}</p>
+              <h3 className={heading}>My part</h3>
+              <p className="mt-2">{cs.role}</p>
             </section>
           )}
 
           {cs.architecture && cs.architecture.length > 0 && (
             <section>
-              <h3 className={heading}>Architecture</h3>
-              <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-sm">
+              <h3 className={heading}>How it fits together</h3>
+              <div className="mt-3 flex flex-wrap items-center gap-2 font-sans text-sm">
                 {cs.architecture.map((step, i) => (
                   <span key={step} className="flex items-center gap-2">
-                    {i > 0 && <span className="text-primary">→</span>}
-                    <span className="rounded-md border border-border bg-surface-2 px-3 py-1.5">
+                    {i > 0 && <span className="text-primary-light">→</span>}
+                    <span className="border border-border bg-surface-2 px-3 py-1.5">
                       {step}
                     </span>
                   </span>
@@ -124,13 +129,10 @@ export default function CaseStudyModal({
 
           {cs.highlights && cs.highlights.length > 0 && (
             <section>
-              <h3 className={heading}>Highlights</h3>
-              <ul className="mt-2 space-y-2 text-muted">
+              <h3 className={heading}>Worth noting</h3>
+              <ul className="mt-2 list-disc space-y-2 pl-5 marker:text-primary-light">
                 {cs.highlights.map((h) => (
-                  <li key={h} className="flex gap-2">
-                    <span className="text-primary">▸</span>
-                    <span>{h}</span>
-                  </li>
+                  <li key={h}>{h}</li>
                 ))}
               </ul>
             </section>
@@ -138,19 +140,12 @@ export default function CaseStudyModal({
 
           {cs.impact && cs.impact.length > 0 && (
             <section>
-              <h3 className={heading}>Impact</h3>
-              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+              <h3 className={heading}>Results</h3>
+              <div className="mt-3 grid gap-3 font-sans sm:grid-cols-3">
                 {cs.impact.map((m) => (
-                  <div
-                    key={m.label}
-                    className="rounded-lg border border-border bg-surface-2 p-4"
-                  >
-                    <p className="text-2xl font-bold text-primary-light">
-                      {m.value}
-                    </p>
-                    <p className="mt-1 font-mono text-xs text-muted">
-                      {m.label}
-                    </p>
+                  <div key={m.label} className="border border-border bg-surface-2 p-4">
+                    <p className="display text-3xl text-primary-light">{m.value}</p>
+                    <p className="mt-1 text-sm text-muted">{m.label}</p>
                   </div>
                 ))}
               </div>
@@ -158,27 +153,20 @@ export default function CaseStudyModal({
           )}
 
           <section>
-            <h3 className={heading}>Tech stack</h3>
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {project.stack.map((s) => (
-                <li
-                  key={s}
-                  className="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted"
-                >
-                  {s}
-                </li>
-              ))}
-            </ul>
+            <h3 className={heading}>Built with</h3>
+            <p className="mt-2 font-sans text-base text-muted">
+              {project.stack.join(", ")}
+            </p>
           </section>
 
           {(project.repo || project.live) && (
-            <div className="flex gap-4 border-t border-border pt-4 font-mono text-sm">
+            <div className="flex gap-6 border-t border-border pt-5 font-sans text-base">
               {project.repo && (
                 <a
                   href={project.repo}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted transition-colors hover:text-primary-light"
+                  className={linkClass}
                 >
                   Code ↗
                 </a>
@@ -188,9 +176,9 @@ export default function CaseStudyModal({
                   href={project.live}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted transition-colors hover:text-primary-light"
+                  className={linkClass}
                 >
-                  Live ↗
+                  Live site ↗
                 </a>
               )}
             </div>
