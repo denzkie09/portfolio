@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# John Denlie Pahang: portfolio
 
-## Getting Started
+From the repair bench to the browser. This is the source of my portfolio site: a web developer's story, projects, and a working terminal.
 
-First, run the development server:
+**Live site:** https://portfolio-denzkie09s-projects.vercel.app/
+
+<!-- Add a screenshot: save it as docs/home.png and uncomment the line below -->
+<!-- ![Home page](docs/home.png) -->
+
+## What's in it
+
+- **Journey diagram:** my path from hardware repair to web development, drawn on a canvas. Drag the stops, connect them, or trace the path. Each stop opens its chapter with photos.
+- **Projects:** a filterable list with case studies.
+- **Skills:** what I work with and where it shows up in my projects. No self-scored bars.
+- **Experience:** an expandable list of roles.
+- **Terminal:** a command line in the browser with history, tab completion, a `ping` command, and a snake game.
+- **Contact:** a validated form that sends email through Resend, plus an optional Cal.com booking calendar that loads on request.
+
+## Built with
+
+Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, React Hook Form, Zod, and Resend. Deployed on Vercel.
+
+The journey diagram and the snake game are written on the plain Canvas API, with no game or chart library.
+
+## Run it locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Create a `.env.local` file in the project root:
 
-## Learn More
+| Name | Required | Purpose |
+| --- | --- | --- |
+| `RESEND_API_KEY` | For the contact form | API key from resend.com |
+| `CONTACT_TO_EMAIL` | For the contact form | Where messages are delivered |
+| `NEXT_PUBLIC_CAL_LINK` | No | Cal.com link such as `username/15min`. Without it, the booking card shows a short notice |
+| `NEXT_PUBLIC_SITE_URL` | No | Full site URL, used for the sitemap and share previews |
 
-To learn more about Next.js, take a look at the following resources:
+## Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Where the content lives
 
-## Deploy on Vercel
+All text and data is in `lib/`, so editing the site doesn't mean touching components:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `journey-data.ts`: the stops, their text, and their photos
+- `projects-data.ts`: projects and case studies
+- `skills-data.ts`: skills and their notes
+- `experience-data.ts`: roles
+- `terminal-data.ts`: the terminal's bio and contact details
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Notes
+
+- Photos are stored as compressed `.webp` files in `public/images/`.
+- Every push runs lint and a production build in GitHub Actions.
