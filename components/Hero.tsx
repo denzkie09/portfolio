@@ -1,72 +1,30 @@
-"use client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import Sandbox from "@/components/Sandbox";
-
-const COMMAND = "npm run explore";
 
 export default function Hero() {
-  const [typed, setTyped] = useState("");
-
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      const t = setTimeout(() => setTyped(COMMAND), 0);
-      return () => clearTimeout(t);
-    }
-
-    let i = 0;
-    const id = setInterval(() => {
-      i++;
-      setTyped(COMMAND.slice(0, i));
-      if (i >= COMMAND.length) clearInterval(id);
-    }, 90);
-    return () => clearInterval(id);
-  }, []);
-
   return (
-    <section className="relative overflow-hidden">
-      {/* Background glow */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute left-1/2 top-0 h-96 w-96 -translate-x-1/2 rounded-full bg-primary/20 blur-3xl"
-      />
-
-      <div className="relative mx-auto max-w-6xl px-6 pb-20 pt-24">
-        <h1 className="text-5xl font-bold tracking-tight sm:text-7xl">
-          Hi, I&apos;m <span className="text-primary-light">John Denlie.</span>
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg text-muted sm:text-xl">
-          Full-stack developer building modern web applications with clean code
-          and interactive experiences.
-        </p>
-
-        {/* CLI prompt */}
-        <div className="mt-8 inline-flex items-center rounded-lg border border-border bg-surface px-4 py-2 font-mono text-sm">
-          <span className="text-primary-light">~/portfolio</span>
-          <span className="mx-2 text-muted">$</span>
-          <span>{typed}</span>
-          <span className="caret ml-0.5 inline-block h-4 w-2 bg-primary" />
-        </div>
-
-        {/* Buttons */}
-        <div className="mt-8 flex flex-wrap gap-4">
-          <Link
-            href="/projects"
-            className="rounded-lg bg-primary px-6 py-3 font-medium text-white shadow-lg shadow-primary/30 transition hover:bg-primary-deep"
-          >
-            View projects
-          </Link>
-          <Link
-            href="/terminal"
-            className="rounded-lg border border-border px-6 py-3 font-medium transition hover:border-primary hover:text-primary-light"
-          >
-            Open terminal
-          </Link>
-        </div>
-
-        <Sandbox />
+    <section className="mx-auto max-w-6xl px-6 pb-12 pt-20 sm:pt-28">
+      <h1 className="max-w-4xl text-6xl sm:text-8xl">
+        From the repair bench to the browser.
+      </h1>
+      <p className="mt-8 max-w-2xl font-serif text-xl leading-relaxed text-text/80 sm:text-2xl">
+        I&apos;m John Denlie Pahang, a web developer in Cebu. I spent three years
+        repairing computers and setting up networks, taught myself the web
+        stack, and have also written smart contracts for an Ethereum staking
+        platform.
+      </p>
+      <div className="mt-10 flex flex-wrap items-center gap-6">
+        <Link
+          href="/projects"
+          className="bg-primary px-6 py-3 font-medium text-white transition hover:bg-primary-deep"
+        >
+          See the projects
+        </Link>
+        <Link
+          href="/contact"
+          className="border-b border-border pb-1 transition hover:border-primary-light"
+        >
+          Get in touch
+        </Link>
       </div>
     </section>
   );

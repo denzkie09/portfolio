@@ -18,24 +18,21 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-base/80 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-border bg-base/90 backdrop-blur-md">
       <nav
         aria-label="Main"
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6"
       >
         <Link
           href="/"
-          className="flex items-center gap-2 font-semibold"
           onClick={() => setOpen(false)}
+          className="display text-2xl"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary font-mono text-sm text-white">
-            JD
-          </span>
-          <span>John Denlie</span>
+          John Denlie Pahang
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-6 md:flex">
           {links.map((link) => {
             const active = pathname === link.href;
             return (
@@ -43,10 +40,10 @@ export default function Navbar() {
                 <Link
                   href={link.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                  className={`border-b-2 py-1 text-sm transition-colors ${
                     active
-                      ? "bg-surface-2 text-primary-light"
-                      : "text-muted hover:text-text"
+                      ? "border-primary-light text-text"
+                      : "border-transparent text-muted hover:text-text"
                   }`}
                 >
                   {link.label}
@@ -65,7 +62,7 @@ export default function Navbar() {
           onClick={() => setOpen((v) => !v)}
           className="flex h-10 w-10 items-center justify-center rounded-md border border-border text-text md:hidden"
         >
-          <span className="font-mono text-lg">{open ? "✕" : "☰"}</span>
+          <span className="text-lg">{open ? "✕" : "☰"}</span>
         </button>
       </nav>
 
@@ -83,8 +80,8 @@ export default function Navbar() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   onClick={() => setOpen(false)}
-                  className={`block rounded-md px-3 py-3 text-sm ${
-                    active ? "text-primary-light" : "text-muted"
+                  className={`block py-3 text-base ${
+                    active ? "text-text" : "text-muted"
                   }`}
                 >
                   {link.label}

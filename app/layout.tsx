@@ -1,13 +1,19 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, JetBrains_Mono, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import MotionProvider from "@/components/MotionProvider";
 import Navbar from "@/components/Navbar";
 import { SITE_URL } from "@/lib/site";
 
-const inter = Inter({
-  variable: "--font-inter",
+const archivo = Archivo({
+  variable: "--font-archivo",
+  subsets: ["latin"],
+  axes: ["wdth"],
+});
+
+const sourceSerif = Source_Serif_4({
+  variable: "--font-source-serif",
   subsets: ["latin"],
 });
 
@@ -17,26 +23,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-    metadataBase: new URL(SITE_URL),
-    
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "John Denlie Pahang | Developer Portfolio",
+    default: "John Denlie Pahang | Web Developer in Cebu",
     template: "%s | John Denlie Pahang",
   },
   description:
-    "Interactive portfolio of John Denlie Pahang, a web developer building modern full-stack applications.",
+    "John Denlie Pahang is a web developer in Cebu, Philippines. From the repair bench to the browser: Next.js, TypeScript, Supabase, and some smart contracts.",
   openGraph: {
-    title: "John Denlie Pahang | Developer Portfolio",
+    title: "John Denlie Pahang | Web Developer in Cebu",
     description:
-      "Interactive portfolio with a live sandbox, in-browser terminal, and project case studies.",
+      "From the repair bench to the browser. Web developer in Cebu, Philippines.",
     type: "website",
     siteName: "John Denlie Pahang",
   },
   twitter: {
     card: "summary_large_image",
-    title: "John Denlie Pahang | Developer Portfolio",
+    title: "John Denlie Pahang | Web Developer in Cebu",
     description:
-      "Interactive portfolio with a live sandbox, in-browser terminal, and project case studies.",
+      "From the repair bench to the browser. Web developer in Cebu, Philippines.",
   },
 };
 
@@ -46,7 +51,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      className={`${archivo.variable} ${sourceSerif.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a
           href="#main"
